@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from app.models.user_models import UserSignupModel, Users, UserLoginModel
+from app.models.user_models import UserSignupModel, Users, UserLoginModel, userGetModel
 from  app.core.db import getDb
 from sqlalchemy.orm import  Session
 import app.core.auth_utils  as auth
@@ -41,9 +41,29 @@ def userLogin(user:UserLoginModel, db:Session = Depends(getDb)):
         })
         return {
             "message":"User login successfully",
+            "user":{
+                "id":findUser.id,
+                "name":findUser.name,
+                "email":findUser.email,
+                "is_face_added": findUser.is_face_added,
+                },
             "token": token
         }
     raise HTTPException(
         status_code= 400,
         detail= "Wrong credentials"
     )
+
+@router.get("/user/{user_id}", response_model=userGetModel)
+def fetch_user(user_id:str, db:Session = Depends(getDb)):
+    findUser = db.query(Users).filter(Users.id == user_id).first()
+    
+    if not findUser:
+        raise HTTPException(
+            status_code=404,
+            detail= "user not found"
+        )
+    return {
+        "user": findUser,
+        "message": "user fetched successfully"
+    }

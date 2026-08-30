@@ -55,6 +55,7 @@ async def register_face(
     
     embedding = face.embedding
     user.face_embedding =  embedding
+    user.is_face_added = True
     
     db.commit()
     db.refresh(user)
@@ -140,7 +141,6 @@ async def mark_attendance(
             "message":"Attendance already noted",
             "user_id":user.id,
             "name":user.name,
-            "similarity":similarity
         }
     attendance = Attendance(
         user_id = user.id,
@@ -154,6 +154,5 @@ async def mark_attendance(
         "message":"Attendance noted",
         "user_id":user.id,
         "name": user.name,
-        "similarity": similarity,
         "attendance": attendance.id
     }

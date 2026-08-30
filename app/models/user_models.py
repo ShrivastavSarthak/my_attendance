@@ -1,5 +1,5 @@
 from sqlalchemy import Column, Integer, String
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from pgvector.sqlalchemy import Vector
 from app.core.db import Base
 
@@ -16,8 +16,23 @@ class Users(Base):
     school_id = Column(String, unique=True)
     password = Column(String, nullable=False)
     face_embedding = Column(Vector(512))
+    is_face_added = Column(default=False)
 
 
+
+class UserResponseModel(BaseModel):
+    name:str 
+    username:str  
+    age:int 
+    class_name:str 
+    email:str
+    school_id:str
+    is_face_added:bool
+    model_config = ConfigDict(from_attributes=True)
+
+class userGetModel(BaseModel):
+    user: UserResponseModel
+    message: str
 
 class UserSignupModel(BaseModel):
     name:str = Field(min_length=2, max_length=30)
